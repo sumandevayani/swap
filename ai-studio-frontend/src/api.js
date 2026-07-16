@@ -30,6 +30,7 @@ async function request(path, options = {}) {
     throw new Error('No backend URL set. Open Settings and paste today\'s Colab link.')
   }
   const headers = options.headers || {}
+  headers['ngrok-skip-browser-warning'] = 'true'
   const token = getToken()
   if (token) headers['Authorization'] = `Bearer ${token}`
 
@@ -51,7 +52,11 @@ export async function login(username, password) {
   const form = new URLSearchParams()
   form.append('username', username)
   form.append('password', password)
-  const res = await fetch(`${base}/api/auth/login`, { method: 'POST', body: form })
+  const res = await fetch(`${base}/api/auth/login`, {
+    method: 'POST',
+    body: form,
+    headers: { 'ngrok-skip-browser-warning': 'true' },
+  })
   if (!res.ok) throw new Error('Incorrect username or password')
   const data = await res.json()
   setToken(data.access_token)
@@ -62,7 +67,9 @@ export async function checkConnection() {
   const base = getBaseUrl()
   if (!base) return false
   try {
-    const res = await fetch(`${base}/`)
+    const res = await fetch(`${base}/`, {
+      headers: { 'ngrok-skip-browser-warning': 'true' },
+    })
     return res.ok
   } catch (_) {
     return false
